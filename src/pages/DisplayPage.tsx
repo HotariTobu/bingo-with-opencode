@@ -4,6 +4,7 @@
 
 import { useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from '@tanstack/react-router';
+import { QRCodeSVG } from 'qrcode.react';
 import { PartyBackground } from '@/components/PartyBackground';
 import { NumberSlot } from '@/components/NumberSlot';
 import { DrawnNumbers } from '@/components/DrawnNumbers';
@@ -11,7 +12,7 @@ import { PlayerList } from '@/components/PlayerList';
 import { WinnerBanner } from '@/components/WinnerBanner';
 import { fireBingoConfetti, fireGameFinishedConfetti } from '@/components/Confetti';
 import { useGameState } from '@/hooks/useGameState';
-import { Loader2, Monitor } from 'lucide-react';
+import { Loader2, Monitor, Smartphone } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 export function DisplayPage() {
@@ -113,19 +114,45 @@ export function DisplayPage() {
         <main className="flex-1 p-8">
           {/* 待機中 */}
           {roomState?.status === 'waiting' && (
-            <div className="h-full flex flex-col items-center justify-center">
-              <div className="text-center text-white mb-12">
-                <p className="text-3xl font-bold mb-4">ゲーム開始を待っています...</p>
-                <p className="text-xl text-white/70">
-                  参加者: {roomState.players.length}人
-                </p>
+            <div className="h-full flex items-center justify-center gap-16">
+              {/* QRコード */}
+              <div className="flex flex-col items-center">
+                <div className="bg-white p-6 rounded-2xl shadow-2xl">
+                  <QRCodeSVG 
+                    value={`${window.location.origin}/room/${roomId}`}
+                    size={280}
+                    level="H"
+                  />
+                </div>
+                <div className="mt-6 text-center">
+                  <div className="flex items-center justify-center gap-2 text-white text-xl mb-2">
+                    <Smartphone className="w-6 h-6" />
+                    <span>スマホで参加</span>
+                  </div>
+                  <p className="text-white/70 text-lg">
+                    QRコードをスキャンするか
+                  </p>
+                  <p className="text-yellow-400 font-mono text-2xl font-bold mt-2">
+                    {window.location.origin}/room/{roomId}
+                  </p>
+                </div>
               </div>
               
-              <div className="w-full max-w-2xl">
-                <PlayerList 
-                  players={roomState.players} 
-                  showConnectionStatus={true}
-                />
+              {/* 参加者リスト */}
+              <div className="flex flex-col items-center">
+                <div className="text-center text-white mb-8">
+                  <p className="text-3xl font-bold mb-2">ゲーム開始を待っています...</p>
+                  <p className="text-xl text-white/70">
+                    参加者: <span className="text-yellow-400 font-bold text-2xl">{roomState.players.length}</span>人
+                  </p>
+                </div>
+                
+                <div className="w-full max-w-md bg-white/10 backdrop-blur-sm rounded-2xl p-6">
+                  <PlayerList 
+                    players={roomState.players} 
+                    showConnectionStatus={true}
+                  />
+                </div>
               </div>
             </div>
           )}
