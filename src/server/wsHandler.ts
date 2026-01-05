@@ -21,14 +21,20 @@ const hostConnections = new Map<string, ServerWebSocket<WSConnection>>();
  * WebSocket接続時の処理
  */
 export function handleOpen(ws: ServerWebSocket<WSConnection>): void {
-  const conn: WSConnection = {
-    ws: ws as unknown as WebSocket,
-    roomId: null,
-    sessionId: null,
-    role: null,
-  };
-  connections.set(ws, conn);
-  console.log('WebSocket connected');
+  try {
+    const conn: WSConnection = {
+      ws: ws as unknown as WebSocket,
+      roomId: null,
+      sessionId: null,
+      role: null,
+    };
+    connections.set(ws, conn);
+    console.log('WebSocket connected');
+    // 接続確認のためのpingを送信
+    ws.send(JSON.stringify({ type: 'ping' }));
+  } catch (error) {
+    console.error('Error in handleOpen:', error);
+  }
 }
 
 /**
@@ -75,11 +81,12 @@ export function handleClose(ws: ServerWebSocket<WSConnection>): void {
 /**
  * WebSocketメッセージ受信時の処理
  */
-export function handleMessage(ws: ServerWebSocket<WSConnection>, message: string): void {
+export function handleMessage(ws: ServerWebSocket<WSConnection>, message: string | Buffer): void {
   let msg: ClientMessage;
   
   try {
-    msg = JSON.parse(message);
+    const messageStr = typeof message === 'string' ? message : message.toString();
+    msg = JSON.parse(messageStr);
   } catch {
     sendError(ws, 'INVALID_MESSAGE', '無効なメッセージ形式です');
     return;

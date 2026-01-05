@@ -38,6 +38,9 @@ export function HomePage() {
     },
   });
 
+  // 送信待ちのwinnerCountを保持
+  const [pendingWinnerCount, setPendingWinnerCount] = useState<number | null>(null);
+
   // WebSocket接続
   const handleMessage = useCallback((message: ServerMessage) => {
     if (message.type === 'host_created') {
@@ -50,39 +53,41 @@ export function HomePage() {
     }
   }, [navigate]);
 
+  const handleConnect = useCallback(() => {
+    // 接続完了時、保留中のルーム作成があれば実行
+    if (pendingWinnerCount !== null) {
+      // sendMessageはまだ使えないので少し待つ
+    }
+  }, [pendingWinnerCount]);
+
   const { isConnected, connect, sendMessage } = useWebSocket({
     onMessage: handleMessage,
+    onConnect: handleConnect,
     autoConnect: false,
   });
+
+  // 接続後に自動でルーム作成
+  useEffect(() => {
+    if (isConnected && pendingWinnerCount !== null) {
+      sendMessage({ type: 'host_create', winnerCount: pendingWinnerCount });
+      setPendingWinnerCount(null);
+    }
+  }, [isConnected, pendingWinnerCount, sendMessage]);
 
   // ルーム作成
   const handleCreateRoom = createForm.handleSubmit((data) => {
     setError(null);
     setIsCreating(true);
+    setPendingWinnerCount(data.winnerCount);
     
     if (!isConnected) {
       connect();
-    }
-    
-    // 接続後にメッセージ送信
-    const checkAndSend = () => {
-      if (isConnected) {
-        sendMessage({ type: 'host_create', winnerCount: data.winnerCount });
-      } else {
-        setTimeout(checkAndSend, 100);
-      }
-    };
-    
-    setTimeout(checkAndSend, 100);
-  });
-
-  // 接続後に自動でルーム作成
-  useEffect(() => {
-    if (isConnected && isCreating) {
-      const data = createForm.getValues();
+    } else {
+      // 既に接続済みの場合は直接送信
       sendMessage({ type: 'host_create', winnerCount: data.winnerCount });
+      setPendingWinnerCount(null);
     }
-  }, [isConnected, isCreating, sendMessage, createForm]);
+  });
 
   // ルーム参加
   const handleJoinRoom = joinForm.handleSubmit(async (data) => {

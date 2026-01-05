@@ -1,44 +1,52 @@
-import { serve } from "bun";
+import { serve, type Server } from "bun";
 import index from "./index.html";
 import { websocket } from "./server/wsHandler";
 import type { WSConnection } from "./server/types";
+import { roomExists } from "./server/roomManager";
+
+// サーバー参照用変数
+let serverInstance: Server<WSConnection>;
 
 const server = serve<WSConnection>({
+  hostname: "0.0.0.0",
+  port: 3000,
   routes: {
-    // Serve index.html for all unmatched routes (SPA routing)
-    "/*": index,
-
-    // WebSocket endpoint
-    "/ws": {
-      async GET(req: Request) {
-        const upgraded = server.upgrade(req, {
-          data: {
-            ws: null as unknown as WebSocket,
-            roomId: null,
-            sessionId: null,
-            role: null,
-          } satisfies WSConnection,
-        });
-        
-        if (!upgraded) {
-          return new Response("WebSocket upgrade failed", { status: 400 });
-        }
-        
-        return undefined;
-      },
-    },
-
     // API: ルームの存在確認
     "/api/room/:roomId": {
-      async GET(req: Request & { params: { roomId: string } }) {
+      GET: (req: Request & { params: { roomId: string } }) => {
         const { roomId } = req.params;
-        const { roomExists } = await import("./server/roomManager");
-        
         return Response.json({
           exists: roomExists(roomId),
         });
       },
     },
+    
+    // Serve index.html for all unmatched routes (SPA routing)
+    "/*": index,
+  },
+  
+  // WebSocket upgradeをfetchで処理
+  fetch(req) {
+    const url = new URL(req.url);
+    
+    if (url.pathname === "/ws") {
+      const upgraded = serverInstance.upgrade(req, {
+        data: {
+          ws: null as unknown as WebSocket,
+          roomId: null,
+          sessionId: null,
+          role: null,
+        } satisfies WSConnection,
+      });
+      
+      if (upgraded) {
+        return undefined;
+      }
+      return new Response("WebSocket upgrade failed", { status: 400 });
+    }
+    
+    // 他のルートはroutesで処理
+    return undefined;
   },
 
   // WebSocket handlers
@@ -52,6 +60,8 @@ const server = serve<WSConnection>({
     console: true,
   },
 });
+
+serverInstance = server;
 
 console.log(`🎉 Bingo Party server running at ${server.url}`);
 console.log(`📡 WebSocket endpoint: ws://${server.url.host}/ws`);

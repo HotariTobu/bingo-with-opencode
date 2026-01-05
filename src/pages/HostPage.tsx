@@ -54,18 +54,41 @@ export function HostPage() {
     onRoomClosed: handleRoomClosed,
   });
   
+  // ホストセッションの存在確認フラグ
+  const [hasCheckedSession, setHasCheckedSession] = useState(false);
+  const [hasSession, setHasSession] = useState(false);
+  
+  // セッション確認
+  useEffect(() => {
+    if (roomId && !hasCheckedSession) {
+      const sessionKey = `bingo_session_${roomId}`;
+      const sessionData = localStorage.getItem(sessionKey);
+      if (sessionData) {
+        try {
+          const parsed = JSON.parse(sessionData);
+          if (parsed.role === 'host' && parsed.sessionId) {
+            setHasSession(true);
+          }
+        } catch {}
+      }
+      setHasCheckedSession(true);
+    }
+  }, [roomId, hasCheckedSession]);
+  
   // 接続
   useEffect(() => {
-    connect();
-  }, [connect]);
+    if (hasCheckedSession) {
+      connect();
+    }
+  }, [hasCheckedSession, connect]);
   
-  // ルームがない場合は作成（初回アクセス時）
+  // ルームがない場合は作成（初回アクセス時、セッションがない場合のみ）
   useEffect(() => {
-    if (isConnected && !roomState && !isLoading) {
+    if (isConnected && !roomState && !isLoading && hasCheckedSession && !hasSession) {
       // セッションがない場合は新規作成（勝者数はデフォルト3）
       createRoom(3);
     }
-  }, [isConnected, roomState, isLoading, createRoom]);
+  }, [isConnected, roomState, isLoading, hasCheckedSession, hasSession, createRoom]);
   
   // 共有リンクをコピー
   const copyShareLink = () => {
@@ -131,8 +154,8 @@ export function HostPage() {
                   </div>
                   <Button
                     onClick={copyShareLink}
-                    variant="outline"
-                    className="border-white/30 text-white hover:bg-white/10"
+                    size="icon"
+                    className="bg-white/20 border-white/30 text-white hover:bg-white/30"
                   >
                     {copied ? (
                       <Check className="w-4 h-4" />

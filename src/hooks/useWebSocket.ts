@@ -37,6 +37,10 @@ export function useWebSocket(options: UseWebSocketOptions = {}): UseWebSocketRet
   const [lastMessage, setLastMessage] = useState<ServerMessage | null>(null);
   const wsRef = useRef<WebSocket | null>(null);
   const reconnectTimeoutRef = useRef<Timer | null>(null);
+  
+  // コールバック関数をrefで保持して再レンダリングを防ぐ
+  const callbacksRef = useRef({ onMessage, onConnect, onDisconnect, onError });
+  callbacksRef.current = { onMessage, onConnect, onDisconnect, onError };
 
   // WebSocket URLを取得
   const getWebSocketUrl = useCallback(() => {
@@ -50,42 +54,47 @@ export function useWebSocket(options: UseWebSocketOptions = {}): UseWebSocketRet
       return;
     }
 
-    // 既存の接続をクリーンアップ
+    // 既存の接続をクリーンアップ（CONNECTING中も閉じる）
     if (wsRef.current) {
+      wsRef.current.onopen = null;
+      wsRef.current.onclose = null;
+      wsRef.current.onerror = null;
+      wsRef.current.onmessage = null;
       wsRef.current.close();
+      wsRef.current = null;
     }
 
     const ws = new WebSocket(getWebSocketUrl());
 
     ws.onopen = () => {
-      setIsConnected(true);
-      onConnect?.();
       console.log('WebSocket connected');
+      setIsConnected(true);
+      callbacksRef.current.onConnect?.();
     };
 
     ws.onclose = () => {
-      setIsConnected(false);
-      onDisconnect?.();
       console.log('WebSocket disconnected');
+      setIsConnected(false);
+      callbacksRef.current.onDisconnect?.();
     };
 
     ws.onerror = (error) => {
       console.error('WebSocket error:', error);
-      onError?.(error);
+      callbacksRef.current.onError?.(error);
     };
 
     ws.onmessage = (event) => {
       try {
         const message = JSON.parse(event.data) as ServerMessage;
         setLastMessage(message);
-        onMessage?.(message);
+        callbacksRef.current.onMessage?.(message);
       } catch (e) {
         console.error('Failed to parse WebSocket message:', e);
       }
     };
 
     wsRef.current = ws;
-  }, [getWebSocketUrl, onConnect, onDisconnect, onError, onMessage]);
+  }, [getWebSocketUrl]);
 
   // 切断
   const disconnect = useCallback(() => {
@@ -95,9 +104,15 @@ export function useWebSocket(options: UseWebSocketOptions = {}): UseWebSocketRet
     }
 
     if (wsRef.current) {
+      wsRef.current.onopen = null;
+      wsRef.current.onclose = null;
+      wsRef.current.onerror = null;
+      wsRef.current.onmessage = null;
       wsRef.current.close();
       wsRef.current = null;
     }
+    
+    setIsConnected(false);
   }, []);
 
   // メッセージ送信
@@ -118,7 +133,7 @@ export function useWebSocket(options: UseWebSocketOptions = {}): UseWebSocketRet
     return () => {
       disconnect();
     };
-  }, [autoConnect, connect, disconnect]);
+  }, [autoConnect]); // connect/disconnectを依存配列から除外
 
   return {
     isConnected,

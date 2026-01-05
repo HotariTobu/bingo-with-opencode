@@ -50,6 +50,7 @@ export function useGameState(options: UseGameStateOptions): UseGameStateReturn {
   const [error, setError] = useState<string | null>(null);
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [needsNickname, setNeedsNickname] = useState(false);
+  const [pendingAction, setPendingAction] = useState<'host_rejoin' | 'host_create' | 'player_rejoin' | 'display_join' | null>(null);
   
   const { getSession, saveSession, clearSession } = useSession(roomId);
   
@@ -196,43 +197,71 @@ export function useGameState(options: UseGameStateOptions): UseGameStateReturn {
   const { isConnected, connect, disconnect, sendMessage } = useWebSocket({
     onMessage: handleMessage,
     onConnect: () => {
-      // 接続後に再参加を試みる
+      // 接続後に再参加アクションを設定
+      console.log('[useGameState] onConnect called, role:', role, 'roomId:', roomId);
       if (role === 'host' && roomId) {
         const session = getSession();
+        console.log('[useGameState] host session:', session);
         if (session?.role === 'host' && session.sessionId) {
-          sendMessage({
-            type: 'host_rejoin',
-            roomId,
-            sessionId: session.sessionId,
-          });
+          console.log('[useGameState] setting pending action to host_rejoin');
+          setPendingAction('host_rejoin');
         } else {
-          // 新規ホストの場合は何もしない（createRoomを呼ぶ必要がある）
+          console.log('[useGameState] no host session, setting loading to false');
           setIsLoading(false);
         }
       } else if (role === 'player' && roomId) {
         const session = getSession();
+        console.log('[useGameState] player session:', session);
         if (session?.role === 'player' && session.sessionId) {
-          sendMessage({
-            type: 'player_rejoin',
-            roomId,
-            sessionId: session.sessionId,
-          });
+          setPendingAction('player_rejoin');
         } else {
-          // 新規プレイヤーはニックネーム入力が必要
           setNeedsNickname(true);
           setIsLoading(false);
         }
       } else if (role === 'display' && roomId) {
-        sendMessage({
-          type: 'display_join',
-          roomId,
-        });
+        setPendingAction('display_join');
       }
     },
     onDisconnect: () => {
       // 切断時の処理
     },
   });
+  
+  // 接続後にペンディングアクションを実行
+  useEffect(() => {
+    if (isConnected && pendingAction) {
+      const session = getSession();
+      
+      switch (pendingAction) {
+        case 'host_rejoin':
+          if (session?.sessionId) {
+            sendMessage({
+              type: 'host_rejoin',
+              roomId: roomId!,
+              sessionId: session.sessionId,
+            });
+          }
+          break;
+        case 'player_rejoin':
+          if (session?.sessionId) {
+            sendMessage({
+              type: 'player_rejoin',
+              roomId: roomId!,
+              sessionId: session.sessionId,
+            });
+          }
+          break;
+        case 'display_join':
+          sendMessage({
+            type: 'display_join',
+            roomId: roomId!,
+          });
+          break;
+      }
+      
+      setPendingAction(null);
+    }
+  }, [isConnected, pendingAction, roomId, getSession, sendMessage]);
   
   // 初期化時にセッションをチェック
   useEffect(() => {
