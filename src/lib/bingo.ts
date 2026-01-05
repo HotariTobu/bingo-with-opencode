@@ -32,6 +32,15 @@ export const MIN_NUMBER = 1;
 export const MAX_NUMBER = 75;
 
 /**
+ * 暗号学的に安全な乱数を取得する (0 <= n < max)
+ */
+function getSecureRandomInt(max: number): number {
+  const array = new Uint32Array(1);
+  crypto.getRandomValues(array);
+  return array[0]! % max;
+}
+
+/**
  * 指定範囲からランダムに n 個の数字を選ぶ
  */
 function getRandomNumbers(min: number, max: number, count: number): number[] {
@@ -40,9 +49,9 @@ function getRandomNumbers(min: number, max: number, count: number): number[] {
     numbers.push(i);
   }
   
-  // Fisher-Yates shuffle
+  // Fisher-Yates shuffle with secure random
   for (let i = numbers.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
+    const j = getSecureRandomInt(i + 1);
     const temp = numbers[i]!;
     numbers[i] = numbers[j]!;
     numbers[j] = temp;
@@ -222,7 +231,7 @@ export function drawNumber(drawnNumbers: number[]): number | null {
     return null;
   }
   
-  const index = Math.floor(Math.random() * remaining.length);
+  const index = getSecureRandomInt(remaining.length);
   return remaining[index] ?? null;
 }
 
@@ -231,6 +240,6 @@ export function drawNumber(drawnNumbers: number[]): number | null {
  * @returns 4桁の数字文字列
  */
 export function generateRoomCode(): string {
-  const code = Math.floor(Math.random() * 10000);
+  const code = getSecureRandomInt(10000);
   return code.toString().padStart(4, '0');
 }
