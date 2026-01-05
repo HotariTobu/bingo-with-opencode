@@ -44,6 +44,14 @@ export function HomePage() {
   // WebSocket接続
   const handleMessage = useCallback((message: ServerMessage) => {
     if (message.type === 'host_created') {
+      // セッションをLocalStorageに保存
+      const sessionKey = `bingo_session_${message.roomId}`;
+      localStorage.setItem(sessionKey, JSON.stringify({
+        roomId: message.roomId,
+        sessionId: message.sessionId,
+        role: 'host',
+      }));
+      
       // ルーム作成成功 - ホストページへ遷移
       navigate({ to: '/room/$roomId/host', params: { roomId: message.roomId } });
     } else if (message.type === 'error') {
