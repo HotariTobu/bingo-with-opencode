@@ -36,11 +36,20 @@ export const TOTAL_NUMBERS = MAX_NUMBER - MIN_NUMBER + 1;
 
 /**
  * 暗号学的に安全な乱数を取得する (0 <= n < max)
+ * モジュロバイアスを回避するため、リジェクションサンプリングを使用
  */
 function getSecureRandomInt(max: number): number {
   const array = new Uint32Array(1);
-  crypto.getRandomValues(array);
-  return array[0]! % max;
+  const maxUint32 = 0xFFFFFFFF;
+  const limit = maxUint32 - (maxUint32 % max);
+  
+  let value: number;
+  do {
+    crypto.getRandomValues(array);
+    value = array[0]!;
+  } while (value >= limit);
+  
+  return value % max;
 }
 
 /**
