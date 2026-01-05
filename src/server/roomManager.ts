@@ -184,8 +184,15 @@ export function checkAllPlayersBingo(roomId: string): WinnerInfo[] {
     }
   }
   
-  // 勝者が目標人数に達したらゲーム終了
-  if (room.winners.length >= room.settings.winnerCount) {
+  // ゲーム終了条件をチェック
+  // 1. 勝者が目標人数に達した
+  // 2. 全プレイヤーがビンゴした
+  // 3. 全ての番号（75個）が出た
+  const allPlayersBingo = room.players.size > 0 && 
+    Array.from(room.players.values()).every(p => p.hasBingo);
+  const allNumbersDrawn = room.drawnNumbers.length >= 75;
+  
+  if (room.winners.length >= room.settings.winnerCount || allPlayersBingo || allNumbersDrawn) {
     room.status = 'finished';
   }
   
