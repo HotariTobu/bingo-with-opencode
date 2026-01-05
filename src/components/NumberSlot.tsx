@@ -4,7 +4,7 @@
 
 import { useState, useEffect } from 'react';
 import { cn } from '@/lib/utils';
-import { getColumnLabel } from '@/lib/bingo';
+import { getColumnLabel, MIN_NUMBER, MAX_NUMBER } from '@/lib/bingo';
 
 interface NumberSlotProps {
   number: number | null;
@@ -35,7 +35,7 @@ export function NumberSlot({
       let count = 0;
       const maxCount = 15;
       const interval = setInterval(() => {
-        setDisplayNumber(Math.floor(Math.random() * 75) + 1);
+        setDisplayNumber(Math.floor(Math.random() * MAX_NUMBER) + MIN_NUMBER);
         count++;
         
         if (count >= maxCount) {

@@ -12,6 +12,7 @@ import { PlayerList } from '@/components/PlayerList';
 import { WinnerBanner } from '@/components/WinnerBanner';
 import { fireBingoConfetti, fireGameFinishedConfetti } from '@/components/Confetti';
 import { useGameState } from '@/hooks/useGameState';
+import { MAX_NUMBER } from '@/lib/bingo';
 import { Loader2, Monitor, Smartphone } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
@@ -207,7 +208,7 @@ export function DisplayPage() {
             <span>Display Mode - Read Only</span>
             <span>
               {roomState?.status === 'waiting' && '待機中'}
-              {roomState?.status === 'playing' && `プレイ中 - 抽選済み: ${roomState.drawnNumbers.length}/75`}
+              {roomState?.status === 'playing' && `プレイ中 - 抽選済み: ${roomState.drawnNumbers.length}/${MAX_NUMBER}`}
               {roomState?.status === 'finished' && 'ゲーム終了'}
             </span>
           </div>
