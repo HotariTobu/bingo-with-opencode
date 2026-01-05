@@ -1,33 +1,48 @@
 import { serve } from "bun";
 import index from "./index.html";
+import { websocket } from "./server/wsHandler";
+import type { WSConnection } from "./server/types";
 
-const server = serve({
+const server = serve<WSConnection>({
   routes: {
-    // Serve index.html for all unmatched routes.
+    // Serve index.html for all unmatched routes (SPA routing)
     "/*": index,
 
-    "/api/hello": {
+    // WebSocket endpoint
+    "/ws": {
       async GET(req) {
-        return Response.json({
-          message: "Hello, world!",
-          method: "GET",
+        const upgraded = server.upgrade(req, {
+          data: {
+            ws: null as unknown as WebSocket,
+            roomId: null,
+            sessionId: null,
+            role: null,
+          } satisfies WSConnection,
         });
-      },
-      async PUT(req) {
-        return Response.json({
-          message: "Hello, world!",
-          method: "PUT",
-        });
+        
+        if (!upgraded) {
+          return new Response("WebSocket upgrade failed", { status: 400 });
+        }
+        
+        return undefined;
       },
     },
 
-    "/api/hello/:name": async req => {
-      const name = req.params.name;
-      return Response.json({
-        message: `Hello, ${name}!`,
-      });
+    // API: ルームの存在確認
+    "/api/room/:roomId": {
+      async GET(req) {
+        const { roomId } = req.params;
+        const { roomExists } = await import("./server/roomManager");
+        
+        return Response.json({
+          exists: roomExists(roomId),
+        });
+      },
     },
   },
+
+  // WebSocket handlers
+  websocket,
 
   development: process.env.NODE_ENV !== "production" && {
     // Enable browser hot reloading in development
@@ -38,4 +53,5 @@ const server = serve({
   },
 });
 
-console.log(`🚀 Server running at ${server.url}`);
+console.log(`🎉 Bingo Party server running at ${server.url}`);
+console.log(`📡 WebSocket endpoint: ws://${server.url.host}/ws`);
