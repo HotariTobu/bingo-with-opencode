@@ -1,21 +1,63 @@
-# bun-react-tailwind-shadcn-template
+# Bingo Party
 
-To install dependencies:
+マルチプレイヤー対応のリアルタイムビンゴゲームWebアプリケーション。
+
+## 特徴
+
+- ホストがルームを作成し、参加者がルームコードまたはURLで参加
+- WebSocketによるリアルタイム同期
+- 自動ビンゴ判定
+- パーティ向けの派手なUI/アニメーション
+- スマホ・PC両対応
+
+## 技術スタック
+
+- **ランタイム**: Bun
+- **フロントエンド**: React 19 + TypeScript
+- **スタイリング**: Tailwind CSS 4 + shadcn/ui
+- **ルーティング**: TanStack Router
+- **リアルタイム通信**: WebSocket (Bun.serve() 内蔵)
+
+## セットアップ
 
 ```bash
 bun install
 ```
 
-To start a development server:
+## 開発
 
 ```bash
 bun dev
 ```
 
-To run for production:
+開発サーバーが起動し、HMRが有効になります。
+
+## 本番環境
 
 ```bash
 bun start
 ```
 
-This project was created using `bun init` in bun v1.3.5. [Bun](https://bun.com) is a fast all-in-one JavaScript runtime.
+## ビルド
+
+```bash
+bun run build
+```
+
+## URL構成
+
+| URL | 画面 | 説明 |
+|-----|------|------|
+| `/` | ホーム | ルーム作成/参加 |
+| `/room/:roomId` | 参加者画面 | ビンゴカード表示 |
+| `/room/:roomId/host` | ホスト画面 | ゲーム進行 |
+| `/room/:roomId/display` | 観戦画面 | 大画面表示用 |
+
+## ゲームフロー
+
+1. ホストがルームを作成（勝者人数を設定）
+2. 参加者がルームコードで参加
+3. ホストがゲーム開始
+4. ホストが番号を抽選、参加者のカードが自動マーク
+5. ビンゴ達成者が出ると自動検出
+6. 指定人数の勝者が出るとゲーム終了
