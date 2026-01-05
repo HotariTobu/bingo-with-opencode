@@ -63,5 +63,28 @@ const server = serve<WSConnection>({
 
 serverInstance = server;
 
-console.log(`🎉 Bingo Party server running at ${server.url}`);
+// LANのIPアドレスを取得
+function getLocalIP(): string | null {
+  const os = require("os");
+  const interfaces = os.networkInterfaces();
+  
+  for (const name of Object.keys(interfaces)) {
+    for (const iface of interfaces[name] || []) {
+      // IPv4かつ内部アドレスでないものを探す
+      if (iface.family === "IPv4" && !iface.internal) {
+        return iface.address;
+      }
+    }
+  }
+  return null;
+}
+
+const localIP = getLocalIP();
+const port = server.port;
+
+console.log(`🎉 Bingo Party server running!`);
+console.log(`   Local:   http://localhost:${port}/`);
+if (localIP) {
+  console.log(`   Network: http://${localIP}:${port}/`);
+}
 console.log(`📡 WebSocket endpoint: ws://${server.url.host}/ws`);
