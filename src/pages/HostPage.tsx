@@ -195,7 +195,7 @@ export function HostPage() {
             <>
               {/* 現在の番号 */}
               <div className="flex justify-center py-4">
-                <NumberSlot number={currentNumber} size="xl" />
+                <NumberSlot number={currentNumber ?? null} size="xl" />
               </div>
               
               {/* 抽選ボタン */}

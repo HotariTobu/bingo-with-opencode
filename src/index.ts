@@ -10,7 +10,7 @@ const server = serve<WSConnection>({
 
     // WebSocket endpoint
     "/ws": {
-      async GET(req) {
+      async GET(req: Request) {
         const upgraded = server.upgrade(req, {
           data: {
             ws: null as unknown as WebSocket,
@@ -30,7 +30,7 @@ const server = serve<WSConnection>({
 
     // API: ルームの存在確認
     "/api/room/:roomId": {
-      async GET(req) {
+      async GET(req: Request & { params: { roomId: string } }) {
         const { roomId } = req.params;
         const { roomExists } = await import("./server/roomManager");
         

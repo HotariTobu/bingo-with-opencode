@@ -267,20 +267,23 @@ function handleDrawNumber(ws: ServerWebSocket<WSConnection>, conn: WSConnection)
   // ビンゴチェック
   const newWinners = RoomManager.checkAllPlayersBingo(conn.roomId);
   
+  // ルームの最新状態を取得（ビンゴチェック後に状態が変わる可能性がある）
+  const updatedRoom = RoomManager.getRoom(conn.roomId);
+  
   for (const winner of newWinners) {
     broadcastToRoom(conn.roomId, {
       type: 'bingo',
       winner,
-      totalWinners: room.winners.length,
-      targetWinners: room.settings.winnerCount,
+      totalWinners: updatedRoom?.winners.length ?? 0,
+      targetWinners: updatedRoom?.settings.winnerCount ?? 0,
     });
   }
   
   // ゲーム終了チェック
-  if (room.status === 'finished') {
+  if (updatedRoom?.status === 'finished') {
     broadcastToRoom(conn.roomId, {
       type: 'game_finished',
-      winners: room.winners,
+      winners: updatedRoom.winners,
     });
     console.log(`Game finished in room ${conn.roomId}`);
   }
@@ -502,7 +505,7 @@ function send(ws: ServerWebSocket<WSConnection>, message: ServerMessage): void {
 
 function sendError(
   ws: ServerWebSocket<WSConnection>,
-  code: ServerMessage extends { type: 'error'; code: infer C } ? C : never,
+  code: import('./types').ErrorCode,
   message: string
 ): void {
   send(ws, { type: 'error', code, message });

@@ -136,7 +136,7 @@ export function DisplayPage() {
               {/* 左列: 現在の番号 */}
               <div className="flex flex-col items-center justify-start pt-8">
                 <h2 className="text-2xl font-bold text-white mb-6">現在の番号</h2>
-                <NumberSlot number={currentNumber} size="xl" />
+                <NumberSlot number={currentNumber ?? null} size="xl" />
                 
                 {roomState?.status === 'finished' && (
                   <div className="mt-8 text-center">

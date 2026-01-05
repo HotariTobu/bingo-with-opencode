@@ -43,7 +43,9 @@ function getRandomNumbers(min: number, max: number, count: number): number[] {
   // Fisher-Yates shuffle
   for (let i = numbers.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
-    [numbers[i], numbers[j]] = [numbers[j], numbers[i]];
+    const temp = numbers[i]!;
+    numbers[i] = numbers[j]!;
+    numbers[j] = temp;
   }
   
   return numbers.slice(0, count);
@@ -72,12 +74,12 @@ export function generateCard(): number[][] {
   for (let row = 0; row < CARD_SIZE; row++) {
     card[row] = [];
     for (let col = 0; col < CARD_SIZE; col++) {
-      card[row][col] = columns[col][row];
+      card[row]![col] = columns[col]![row]!;
     }
   }
   
   // 中央をFREE (0) に設定
-  card[FREE_CELL.row][FREE_CELL.col] = 0;
+  card[FREE_CELL.row]![FREE_CELL.col] = 0;
   
   return card;
 }
@@ -95,9 +97,9 @@ export function getMarkedCells(card: number[][], drawnNumbers: number[]): boolea
   for (let row = 0; row < CARD_SIZE; row++) {
     marked[row] = [];
     for (let col = 0; col < CARD_SIZE; col++) {
-      const num = card[row][col];
+      const num = card[row]![col]!;
       // FREE (0) または抽選済みの番号ならマーク
-      marked[row][col] = num === 0 || drawnSet.has(num);
+      marked[row]![col] = num === 0 || drawnSet.has(num);
     }
   }
   
@@ -115,7 +117,7 @@ export function checkBingo(card: number[][], drawnNumbers: number[]): boolean {
   
   // 横のチェック
   for (let row = 0; row < CARD_SIZE; row++) {
-    if (marked[row].every(cell => cell)) {
+    if (marked[row]!.every(cell => cell)) {
       return true;
     }
   }
@@ -124,7 +126,7 @@ export function checkBingo(card: number[][], drawnNumbers: number[]): boolean {
   for (let col = 0; col < CARD_SIZE; col++) {
     let allMarked = true;
     for (let row = 0; row < CARD_SIZE; row++) {
-      if (!marked[row][col]) {
+      if (!marked[row]![col]) {
         allMarked = false;
         break;
       }
@@ -137,7 +139,7 @@ export function checkBingo(card: number[][], drawnNumbers: number[]): boolean {
   // 斜め（左上から右下）のチェック
   let diag1 = true;
   for (let i = 0; i < CARD_SIZE; i++) {
-    if (!marked[i][i]) {
+    if (!marked[i]![i]) {
       diag1 = false;
       break;
     }
@@ -149,7 +151,7 @@ export function checkBingo(card: number[][], drawnNumbers: number[]): boolean {
   // 斜め（右上から左下）のチェック
   let diag2 = true;
   for (let i = 0; i < CARD_SIZE; i++) {
-    if (!marked[i][CARD_SIZE - 1 - i]) {
+    if (!marked[i]![CARD_SIZE - 1 - i]) {
       diag2 = false;
       break;
     }
@@ -221,7 +223,7 @@ export function drawNumber(drawnNumbers: number[]): number | null {
   }
   
   const index = Math.floor(Math.random() * remaining.length);
-  return remaining[index];
+  return remaining[index] ?? null;
 }
 
 /**

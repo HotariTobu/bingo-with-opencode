@@ -6,7 +6,7 @@ import { z } from 'zod';
 
 // ルーム作成フォーム
 export const createRoomSchema = z.object({
-  winnerCount: z.number().min(1, '1以上の値を入力してください').max(100, '100以下の値を入力してください').default(3),
+  winnerCount: z.number().min(1, '1以上の値を入力してください').max(100, '100以下の値を入力してください'),
 });
 export type CreateRoomInput = z.infer<typeof createRoomSchema>;
 

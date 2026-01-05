@@ -22,7 +22,7 @@ export function DrawnNumbers({
     [drawnNumbers]
   );
   
-  const columnColors: Record<string, { bg: string; text: string; badge: string }> = {
+  const columnColors: Record<typeof COLUMN_LABELS[number], { bg: string; text: string; badge: string }> = {
     B: { bg: 'bg-blue-100', text: 'text-blue-700', badge: 'bg-blue-500' },
     I: { bg: 'bg-green-100', text: 'text-green-700', badge: 'bg-green-500' },
     N: { bg: 'bg-yellow-100', text: 'text-yellow-700', badge: 'bg-yellow-500' },
