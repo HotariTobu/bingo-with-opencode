@@ -4,7 +4,7 @@
  * ルームのCRUD操作と10分間のクリーンアップタイマーを管理
  */
 
-import { generateCard, generateRoomCode, checkBingo, drawNumber, MAX_NUMBER } from '../lib/bingo';
+import { generateCard, generateRoomCode, checkBingo, drawNumber, TOTAL_NUMBERS } from '../lib/bingo';
 import type { Room, Player, RoomState, PlayerInfo, WinnerInfo, RoomSettings } from './types';
 
 /** ルームを保持するMap */
@@ -190,7 +190,7 @@ export function checkAllPlayersBingo(roomId: string): WinnerInfo[] {
   // 3. 全ての番号が出た
   const allPlayersBingo = room.players.size > 0 && 
     Array.from(room.players.values()).every(p => p.hasBingo);
-  const allNumbersDrawn = room.drawnNumbers.length >= MAX_NUMBER;
+  const allNumbersDrawn = room.drawnNumbers.length >= TOTAL_NUMBERS;
   
   if (room.winners.length >= room.settings.winnerCount || allPlayersBingo || allNumbersDrawn) {
     room.status = 'finished';

@@ -3,7 +3,7 @@
  */
 
 import { useMemo } from 'react';
-import { groupNumbersByColumn, COLUMN_LABELS, MAX_NUMBER } from '@/lib/bingo';
+import { groupNumbersByColumn, COLUMN_LABELS, TOTAL_NUMBERS } from '@/lib/bingo';
 import { cn } from '@/lib/utils';
 
 interface DrawnNumbersProps {
@@ -34,7 +34,7 @@ export function DrawnNumbers({
     return (
       <div className={cn('space-y-1', className)}>
         <div className="text-sm text-white/80 font-medium">
-          抽選済み ({drawnNumbers.length}/{MAX_NUMBER})
+          抽選済み ({drawnNumbers.length}/{TOTAL_NUMBERS})
         </div>
         <div className="flex flex-wrap gap-1">
           {COLUMN_LABELS.map((label) => (
@@ -60,7 +60,7 @@ export function DrawnNumbers({
       <div className="flex items-center justify-between">
         <h3 className="text-lg font-bold text-white">抽選済み番号</h3>
         <span className="text-sm text-white/80">
-          {drawnNumbers.length} / {MAX_NUMBER}
+          {drawnNumbers.length} / {TOTAL_NUMBERS}
         </span>
       </div>
       

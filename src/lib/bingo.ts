@@ -27,9 +27,12 @@ export const CARD_SIZE = 5;
 /** 中央のFREEセルの位置 */
 export const FREE_CELL = { row: 2, col: 2 };
 
-/** 全番号の範囲 */
-export const MIN_NUMBER = 1;
-export const MAX_NUMBER = 75;
+/** 全番号の範囲（COLUMN_RANGESから自動計算） */
+export const MIN_NUMBER = Math.min(...Object.values(COLUMN_RANGES).map(r => r.min));
+export const MAX_NUMBER = Math.max(...Object.values(COLUMN_RANGES).map(r => r.max));
+
+/** 全番号の個数 */
+export const TOTAL_NUMBERS = MAX_NUMBER - MIN_NUMBER + 1;
 
 /**
  * 暗号学的に安全な乱数を取得する (0 <= n < max)
